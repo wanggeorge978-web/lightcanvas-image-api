@@ -37,6 +37,27 @@ python batch.py game-items.csv --run
 
 One successful standard image uses one of the 10 daily API images per verified account, shared by text and photo jobs. This batch script generates from text. It checks the remaining quota before each new request, then stops at zero until you run it again after 00:00 UTC. It never upgrades to HD automatically. A common prompt guides the style but does not guarantee identical proportions or matching characters. Result PNGs have backgrounds unless separately processed.
 
+## Keep the original and export a transparent PNG
+
+Start in an empty folder for a one-item trial. The first command checks the list offline. The second submits at most one new standard image.
+
+```sh
+python batch.py game-items.csv --transparent
+python batch.py game-items.csv --run --limit 1 --transparent
+```
+
+Look for `output/game-items/tide-potion.png` and `output/game-items/transparent/tide-potion.png`. Review both on light and dark backgrounds. The export removes the background at the original resolution. Glass reflections, hair and fine details may need retouching. The foreground is extracted after generation.
+
+Already have the original and its JSON receipt? Within one hour of completion, run the following in the same folder with the same account and list.
+
+```sh
+python batch.py game-items.csv --run --export-only
+```
+
+This command only exports missing cutouts of saved originals. It never submits a new image or uploads a local file. Keep the same `--out` if you chose one. Omit the HD and limit options. When a file has expired, use the [web editor](https://lightcanvasai.com/en/free-background-remover/?utm_source=github_starter) with your saved image. If you want to generate the rest of the list, use `--run --transparent` instead.
+
+The [REST export](https://lightcanvasai.com/en/image-generation-api/?utm_source=github_starter#transparent) is `POST /v1/results/{id}/transparent` with the usual Bearer token and an empty request body. Each successful text or remix job costs its normal rate, even if no subject can be isolated. The export itself never deducts a second image or money. On 409 wait for the job, on 429 wait for Retry-After, and on 422 review the original. Do not retry the generation to retry an export.
+
 ## 3. Resume safely
 
 - Use the same list, output directory, funding mode and account. The script checks PNG hashes and skips saved files. It retrieves known job IDs before submitting new rows.
@@ -58,4 +79,4 @@ The first command previews up to three HD pack credits. The second previews up t
 
 ## What reaches the service
 
-The client contacts https://lightcanvasai.com/v1/usage, /v1/jobs, /v1/jobs/{id} and /v1/results/{id}. Each request uses the normal API authorization header. The user agent LightCanvas-Batch/1 lets the site count successful batch-client images separately. The local file path and CSV IDs are not submitted. See the [privacy notice](https://lightcanvasai.com/en/privacy/) and [terms](https://lightcanvasai.com/en/terms/).
+The client contacts https://lightcanvasai.com/v1/usage, /v1/jobs, /v1/jobs/{id} and /v1/results/{id}. Optional cutouts use /v1/results/{id}/transparent. Each request uses the normal API authorization header. The user agent LightCanvas-Batch/2 lets the site count successful batch-client images separately. The local file path and CSV IDs are not submitted. See the [privacy notice](https://lightcanvasai.com/en/privacy/) and [terms](https://lightcanvasai.com/en/terms/).

@@ -2,7 +2,7 @@
 
 [English](README.md) · [在线试用](https://lightcanvasai.com/zh-hans/image-generation-api/?preset=tiger&utm_source=github_starter) · [接口说明](https://lightcanvasai.com/zh-hans/image-generation-api/?utm_source=github_starter#usage)
 
-支持文生图、图生图、查询额度和恢复下载。用单图客户端，或加上批量脚本按 CSV 清单生成整组图片。两者都只用 Python 标准库。这个项目由 LightCanvas 团队维护。
+支持文生图、图生图、导出透明 PNG、查询额度和恢复下载。用单图客户端，或加上批量脚本按 CSV 清单生成整组图片。两者都只用 Python 标准库。这个项目由 LightCanvas 团队维护。
 
 [![用 LightCanvas 生成的夜景像素温室](https://lightcanvasai.com/assets/gallery/sdk-python.png)](https://lightcanvasai.com/zh-hans/image-generation-api/?utm_source=github_starter#sdk)
 
@@ -35,15 +35,25 @@ python lightcanvas.py text --aspect 16:9 --out greenhouse.png
   <img src="https://lightcanvasai.com/assets/gallery/treasure-chest-cut.png" width="150" alt="航海宝箱">
 </a>
 
-一行对应一个素材编号和一条提示词。上面的三件道具由轻画 AI 生成，再用[免费抠图工具](https://lightcanvasai.com/zh-hans/free-background-remover/?utm_source=github_starter#demo-brass-compass)去背景。脚本保存的是原图，需要透明 PNG 时再到网页批量抠图。
+一行对应一个素材编号和一条提示词。上面的三件道具由轻画 AI 生成，再用[免费抠图工具](https://lightcanvasai.com/zh-hans/free-background-remover/?utm_source=github_starter#demo-brass-compass)去背景。下面的命令会保留原图，另存一份透明 PNG。需要完整背景的场景图可以省略 `--transparent`。
 
 ```sh
 python batch.py game-items.csv
-python batch.py game-items.csv --run --limit 1
-python batch.py game-items.csv --run
+python batch.py game-items.csv --run --limit 1 --transparent
+python batch.py game-items.csv --run --transparent
 ```
 
 第一条命令离线检查整张表。后两条需要密钥，先生成一张标准图，再跳过已保存的图片完成剩余任务。每个已验证账号每天有 10 张免费标准 API 图，文生图与图生图共用，UTC 零点重置。以上命令在当天额度用完后停止。断点续传、回执和可选的高清额度见[批量生图指南](BATCH.zh-CN.md)。
+
+在 `output/game-items/` 下找原图，在 `output/game-items/transparent/` 下找透明图。放进游戏前，在深色和浅色背景上分别检查反光与细小边缘。
+
+如果已经保存了原图，抠图时中断，请保留原图和对应的 JSON 回执。生成完成后一小时内，在同一个目录执行以下命令。
+
+```sh
+python batch.py game-items.csv --run --export-only
+```
+
+脚本只补取缺少的透明图，全程不提交新生图任务。[透明 PNG 接口](https://lightcanvasai.com/zh-hans/image-generation-api/?utm_source=github_starter#transparent)使用同一账号已完成的任务，去背景不另扣额度或余额。本地照片和已过下载时限的原图可用[网页版抠图](https://lightcanvasai.com/zh-hans/free-background-remover/?utm_source=github_starter)。
 
 [在线制作游戏道具、商品背景或系列封面的 CSV](https://lightcanvasai.com/zh-hans/batch-ai-image-generation/?utm_source=github_starter#builder) · [下载三张透明 PNG 样图](https://lightcanvasai.com/assets/lightcanvas-game-icons.zip?v=1)
 
@@ -99,4 +109,4 @@ png_file = client.download(job)
 
 已有 OpenAI SDK 的开发者可以看 [Python 和 Node.js 示例](https://lightcanvasai.com/zh-hans/image-generation-api/?utm_source=github_starter#sdk)。请使用 LightCanvas 的密钥和接口地址。兼容接口每次支持一张标准文生图，有参考图时请使用任务接口。
 
-[OpenAPI 规范](https://lightcanvasai.com/assets/lightcanvas-openapi.json?v=2) · [Postman 集合](https://lightcanvasai.com/assets/lightcanvas.postman_collection.json?v=3) · [隐私说明](https://lightcanvasai.com/zh-hans/privacy/) · [使用条款](https://lightcanvasai.com/zh-hans/terms/)
+[OpenAPI 规范](https://lightcanvasai.com/assets/lightcanvas-openapi.zh-hans.json?v=2) · [Postman 集合](https://lightcanvasai.com/assets/lightcanvas.postman_collection.json?v=4) · [隐私说明](https://lightcanvasai.com/zh-hans/privacy/) · [使用条款](https://lightcanvasai.com/zh-hans/terms/)

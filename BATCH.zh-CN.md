@@ -35,6 +35,27 @@ python batch.py game-items.csv --run
 
 每个已验证账号每天 10 张免费标准 API 图片，文生图与图生图共用。脚本每次提交前检查余额，用完自动停止。到 UTC 零点重置后，用原命令继续。不会自动切换高清。统一画风不能保证角色、尺寸或细节完全一致，仍需逐图验收。
 
+## 原图和透明 PNG 一起保存
+
+在新目录下先用一件游戏道具试试。第一行离线检查，第二行最多新生成一张标准图。
+
+```sh
+python batch.py game-items.csv --transparent
+python batch.py game-items.csv --run --limit 1 --transparent
+```
+
+打开 `output/game-items/tide-potion.png` 看原图，再打开 `output/game-items/transparent/tide-potion.png` 看去背景结果。脚本在生成完成后提取主体，沿用原尺寸。试试深色和浅色背景，检查反光、毛发和细小边缘。
+
+已有原图和 JSON 回执时，在生成完成后一小时内用同一账号、同一清单和同一目录执行下面的命令。
+
+```sh
+python batch.py game-items.csv --run --export-only
+```
+
+此命令只补导已有原图对应的透明 PNG，不提交生图，不回传本地图片。指定过 `--out` 就继续指定原目录，不用填写张数或高清参数。任务过期后可用已保存的图片在[网页工具](https://lightcanvasai.com/zh-hans/free-background-remover/?utm_source=github_starter)里抠图。确认想继续生成清单里的剩余图片时，改用 `--run --transparent`。
+
+[透明 PNG 生图 API](https://lightcanvasai.com/zh-hans/image-generation-api/?utm_source=github_starter#transparent) 使用 `POST /v1/results/{id}/transparent`，沿用原账号的 Bearer 密钥，请求体留空。成功出图按原定方式扣额度或余额。即使主体不明确、抠图失败，原图订单依然有效。导出不另扣费。409 请等任务完成，429 请按 Retry-After 等待，422 请检查原图。要重试抠图时不要重复提交生图。
+
 ## 断点恢复和重复提交
 
 - 使用原账号、原输出文件夹和相同的扣费方式。脚本核对已有 PNG 的摘要，跳过已完成项。有任务编号的先下载，之后再提交新行。
@@ -55,4 +76,4 @@ python batch.py game-items.csv --out output/hd-wallet --hd-wallet 3
 
 ## 数据说明
 
-脚本只连接 lightcanvasai.com 的用量、提交、状态查询与结果下载接口，使用标准 API 密钥鉴权。客户端标记 LightCanvas-Batch/1 用于单独统计批量脚本成功出图量。不会上传文件路径或本地清单编号。详见[隐私说明](https://lightcanvasai.com/zh-hans/privacy/)和[使用条款](https://lightcanvasai.com/zh-hans/terms/)。
+脚本只连接 lightcanvasai.com 的用量、提交、状态查询、结果下载与透明图导出接口，使用标准 API 密钥鉴权。客户端标记 LightCanvas-Batch/2 用于单独统计批量脚本成功出图量。不会上传文件路径或本地清单编号。详见[隐私说明](https://lightcanvasai.com/zh-hans/privacy/)和[使用条款](https://lightcanvasai.com/zh-hans/terms/)。

@@ -2,7 +2,7 @@
 
 [简体中文](README.zh-CN.md) · [Try the prompt](https://lightcanvasai.com/en/image-generation-api/?preset=game&utm_source=github_starter) · [API reference](https://lightcanvasai.com/en/image-generation-api/?utm_source=github_starter#usage)
 
-Generate a PNG from text, restyle a reference photo, or resume an interrupted download by job ID. Use one Python file for single jobs or add the CSV runner for a series. Both use only the standard library. The examples are maintained by the LightCanvas project.
+Generate a PNG from text, restyle a reference photo, or export a transparent PNG from either result. Resume interrupted downloads by job ID. Use one Python file for single jobs or add the CSV runner for a series. Both use only the standard library. The examples are maintained by the LightCanvas project.
 
 [![Pixel-art greenhouse with golden windows, generated using LightCanvas](https://lightcanvasai.com/assets/gallery/sdk-python.png)](https://lightcanvasai.com/en/image-generation-api/?utm_source=github_starter#sdk)
 
@@ -35,15 +35,25 @@ The second command sends “A tiny teal greenhouse at midnight, golden windows, 
   <img src="https://lightcanvasai.com/assets/gallery/treasure-chest-cut.png" width="150" alt="Treasure chest">
 </a>
 
-Each row supplies an asset ID and a prompt. The three example items above were generated with LightCanvas and processed with the [background remover](https://lightcanvasai.com/en/free-background-remover/?utm_source=github_starter#demo-brass-compass). The batch client saves the original images. Removing the background is a separate, free step in the browser.
+Each row supplies an asset ID and a prompt. The three example items above were generated with LightCanvas and processed with the [background remover](https://lightcanvasai.com/en/free-background-remover/?utm_source=github_starter#demo-brass-compass). The commands below save both versions. For backgrounds or full scenes, leave out `--transparent`.
 
 ```sh
 python batch.py game-items.csv
-python batch.py game-items.csv --run --limit 1
-python batch.py game-items.csv --run
+python batch.py game-items.csv --run --limit 1 --transparent
+python batch.py game-items.csv --run --transparent
 ```
 
 The first command validates the entire CSV offline. The next two need a key. They generate one standard image, then complete the list while skipping finished files. Each verified account gets 10 standard API images per UTC day across text and image inputs. These commands stop at the daily cap. See [the batch guide](README.batch.md) for receipts, recovery and optional HD limits.
+
+Look in `output/game-items/` for the originals and `output/game-items/transparent/` for the cutouts. Check reflections and fine details against light and dark surfaces before adding the icons to a game.
+
+If export stalls after the original arrives, keep the image and its JSON receipt together. Within one hour of generation, run this in the same folder.
+
+```sh
+python batch.py game-items.csv --run --export-only
+```
+
+This retrieves only missing cutouts of saved originals. It submits no new image jobs. The [transparent PNG endpoint](https://lightcanvasai.com/en/image-generation-api/?utm_source=github_starter#transparent) uses the completed job from the same account. Background removal costs no extra image or balance. For a local file or a result past the download window, use the [web editor](https://lightcanvasai.com/en/free-background-remover/?utm_source=github_starter).
 
 [Build a CSV for game items, product sets or episode covers](https://lightcanvasai.com/en/batch-ai-image-generation/?utm_source=github_starter#builder) · [Download the three transparent PNGs](https://lightcanvasai.com/assets/lightcanvas-game-icons.zip?v=1)
 
@@ -99,4 +109,4 @@ png_file = client.download(job)
 
 For [OpenAI SDK examples in Python and Node.js](https://lightcanvasai.com/en/image-generation-api/?utm_source=github_starter#sdk), use a LightCanvas key and our base URL. The compatibility endpoint supports one standard text-to-image PNG per call. Use the jobs endpoint for reference images.
 
-[OpenAPI schema](https://lightcanvasai.com/assets/lightcanvas-openapi.json?v=2) · [Postman collection](https://lightcanvasai.com/assets/lightcanvas.postman_collection.json?v=3) · [Privacy](https://lightcanvasai.com/en/privacy/) · [Terms](https://lightcanvasai.com/en/terms/)
+[OpenAPI schema](https://lightcanvasai.com/assets/lightcanvas-openapi.json?v=3) · [Postman collection](https://lightcanvasai.com/assets/lightcanvas.postman_collection.json?v=4) · [Privacy](https://lightcanvasai.com/en/privacy/) · [Terms](https://lightcanvasai.com/en/terms/)

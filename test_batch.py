@@ -171,5 +171,146 @@ class BatchTests(unittest.TestCase):
         self.assertIn("0.008", self.log.getvalue())
 
 
+class CutoutFake(Fake):
+    from base64 import b64decode
+    rgba = b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGNgAAIAAAUAAXpeqz8AAAAASUVORK5CYII=")
+
+    def __init__(self):
+        super().__init__()
+        self.history = []
+        self.files = {}
+        self.data = self.rgba
+
+    def call(self, endpoint, body=None, *, image=False):
+        self.history.append(endpoint)
+        if endpoint.startswith("/results/"):
+            assert image and endpoint.endswith("/transparent") and body == {}
+            if endpoint in self.files:
+                raise ClientError("not available", status=self.files[endpoint])
+            return self.data
+        return super().call(endpoint, body)
+
+    def download(self, job, path):
+        self.downloads.append(job)
+        path.write_bytes(self.rgba)
+        return path
+
+
+class TransparentTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.out = Path(tmp.name) / "tmp"
+        self.client = CutoutFake()
+        self.items = batch.parse(ROOT / "game-items.csv")
+        self.first = self.out / "transparent" / "tide-potion.png"
+        self.url = "/results/" + ("0" * 31) + "1/transparent"
+        output = contextlib.redirect_stdout(io.StringIO())
+        output.__enter__()
+        self.addCleanup(output.__exit__, None, None, None)
+
+    def generate(self, cap=1, source="free", transparent=True):
+        return batch.execute(self.items, self.out, self.client, cap=cap, source=source, transparent=transparent)
+
+    def saved(self):
+        batch.export_saved(self.items, self.out, self.client)
+
+    def test_submit_and_resume_export_only(self):
+        self.generate()
+        self.assertEqual(self.client.history, ["/usage", "/jobs", self.url])
+        self.assertEqual(self.first.read_bytes(), self.client.rgba)
+        self.first.unlink()
+        self.client.history.clear()
+        self.saved()
+        self.saved()
+        self.assertEqual(self.client.history, [self.url])
+        self.assertEqual(len(self.client.post), 1)
+        self.assertEqual(len(self.client.downloads), 1)
+        self.assertEqual(self.client.usage["remaining"], 9)
+
+    def test_busy_preserves_original(self):
+        self.client.files[self.url] = 429
+        with self.assertRaisesRegex(ClientError, "busy"):
+            self.generate(cap=3)
+        self.assertFalse(self.first.exists())
+        self.assertEqual((self.out / "tide-potion.png").read_bytes(), self.client.rgba)
+        self.client.files.clear()
+        self.saved()
+        self.assertTrue(self.first.exists())
+        self.assertEqual(len(self.client.post), 1)
+
+    def test_missing_alpha_and_new_job_cap(self):
+        self.generate(transparent=False)
+        self.assertFalse(self.first.exists())
+        self.generate()
+        self.assertTrue(self.first.exists())
+        self.assertTrue((self.out / "transparent" / "brass-compass.png").is_file())
+        self.assertEqual(len(self.client.post), 2)
+        self.generate()
+        self.generate()
+        self.assertEqual(len(self.client.post), 3)
+        self.assertEqual(sum(x.endswith("/transparent") for x in self.client.history), 3)
+
+    def test_offline_and_no_files(self):
+        batch.execute(self.items, self.out, None, transparent=True)
+        batch.export_saved(self.items, self.out, None)
+        self.saved()
+        self.assertFalse(self.out.exists())
+        self.assertEqual(self.client.history, [])
+
+    def test_edit_and_reject_different_alpha(self):
+        self.generate()
+        self.first.write_bytes(b"modified")
+        with self.assertRaisesRegex(ClientError, "differs"):
+            self.generate(cap=3)
+        self.assertEqual(self.first.read_bytes(), b"modified")
+        self.assertEqual(len(self.client.post), 1)
+
+    def test_preflight_rejects_conflicting_output(self):
+        self.first.parent.mkdir(parents=True)
+        self.first.write_bytes(b"another project")
+        with self.assertRaisesRegex(ClientError, "differs"):
+            self.generate()
+        self.assertEqual(self.client.history, [])
+
+    def test_expired_export_does_not_block_other_saved_files(self):
+        self.generate(cap=2, transparent=False)
+        self.client.files[self.url] = 410
+        self.client.history.clear()
+        with self.assertRaisesRegex(ClientError, "Skipped 1"):
+            self.saved()
+        self.assertFalse(self.first.exists())
+        self.assertTrue((self.out / "transparent" / "brass-compass.png").is_file())
+        self.assertEqual(len(self.client.history), 2)
+        self.assertNotIn("/jobs", self.client.history)
+
+    def test_saved_hd_files_do_not_spend(self):
+        self.generate(cap=1, source="pack", transparent=False)
+        self.client.history.clear()
+        self.saved()
+        self.assertTrue(self.first.exists())
+        self.assertEqual(self.client.history, [self.url])
+        self.assertEqual(len(self.client.post), 1)
+
+    def test_corrupt_or_non_rgba_response(self):
+        self.generate(transparent=False)
+        valid = self.client.rgba
+        for broken in (b"", valid[:50], valid + b"\n", valid[:25] + b"\x02" + valid[26:],
+                       valid[:18] + b"\x01" + valid[19:], valid[:52] + b"x" + valid[53:]):
+            self.client.data = broken
+            with self.assertRaises(ClientError):
+                self.saved()
+            self.assertFalse(self.first.exists())
+        self.assertEqual(len(self.client.post), 1)
+
+    def test_export_only_respects_saved_inputs(self):
+        self.generate(transparent=False)
+        self.items["tide-potion"]["prompt"] += " edited"
+        self.client.history.clear()
+        with self.assertRaisesRegex(ClientError, "changed"):
+            self.saved()
+        self.assertFalse(self.client.history)
+
+
 if __name__ == "__main__":
     unittest.main()
