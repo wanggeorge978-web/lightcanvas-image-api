@@ -32,6 +32,10 @@ HINTS = {
 class ClientError(Exception):
     """Short messages that do not include the request, credentials or response body."""
 
+    def __init__(self, message, status=None):
+        super().__init__(message)
+        self.status = status
+
 
 class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
@@ -65,6 +69,8 @@ def reference(path):
 
 
 class Client:
+    user_agent = "LightCanvas-Example/1"
+
     def __init__(self, key):
         self.key = key
         self._open = build_opener(NoRedirect()).open
@@ -73,7 +79,7 @@ class Client:
         # Submit at most once. Retrying POST /jobs could start a second image.
         data = json.dumps(payload).encode() if payload is not None else None
         req = Request(API + path, data, {
-            "Authorization": "Bearer " + self.key, "User-Agent": "LightCanvas-Example/1",
+            "Authorization": "Bearer " + self.key, "User-Agent": self.user_agent,
             "Content-Type": "application/json", "Accept": "image/png" if image else "application/json",
         })
         limit = 16 * 1024 * 1024 if image else 65536
@@ -89,11 +95,15 @@ class Client:
             hint = HINTS.get(err.code, "Check the request and try again.")
             if code == "api_daily_limit":
                 hint = "Free quota exhausted. It resets at 00:00 UTC."
+            if code == "price_changed":
+                hint = "Funding source changed. Check your pack or wallet before resuming."
+            if code == "credits_required":
+                hint = "No HD credits are available for this job."
             if code == "blocked":
                 hint = "The content check declined this request."
             if code == "bad_photo":
                 hint = "Use a static JPEG, PNG or WebP up to 8 MiB and 16 megapixels."
-            raise ClientError(f"HTTP {err.code}. {hint}") from None
+            raise ClientError(f"HTTP {err.code}. {hint}", status=err.code) from None
         except (OSError, URLError, HTTPException) as exc:
             note = " Check usage before resubmitting." if data else (
                 " You can resume using the job ID." if path != "/usage" else " Retry the quota check."

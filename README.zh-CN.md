@@ -1,8 +1,8 @@
-# LightCanvas 免费生图 API · Python 入门
+# 轻画 AI · 免费生图 API 与批量工作流
 
 [English](README.md) · [在线试用](https://lightcanvasai.com/zh-hans/image-generation-api/?preset=tiger&utm_source=github_starter) · [接口说明](https://lightcanvasai.com/zh-hans/image-generation-api/?utm_source=github_starter#usage)
 
-用一个 Python 文件实现文生图、图生图、查额度和恢复下载。只用标准库。这个项目由 LightCanvas 团队维护。
+支持文生图、图生图、查询额度和恢复下载。用单图客户端，或加上批量脚本按 CSV 清单生成整组图片。两者都只用 Python 标准库。这个项目由 LightCanvas 团队维护。
 
 [![用 LightCanvas 生成的夜景像素温室](https://lightcanvasai.com/assets/gallery/sdk-python.png)](https://lightcanvasai.com/zh-hans/image-generation-api/?utm_source=github_starter#sdk)
 
@@ -26,6 +26,26 @@ python lightcanvas.py text --aspect 16:9 --out greenhouse.png
 ```
 
 第一行查询剩余额度。第二行用内置的像素温室提示词提交一个任务，先输出任务编号，再轮询并下载图片。文件同名时会停止，避免覆盖已有作品。
+
+## 用一张清单批量生成游戏道具
+
+<a href="https://lightcanvasai.com/zh-hans/batch-ai-image-generation/?utm_source=github_starter#game-items">
+  <img src="https://lightcanvasai.com/assets/gallery/tide-potion-cut.png" width="150" alt="潮汐药水">
+  <img src="https://lightcanvasai.com/assets/gallery/brass-compass-cut.png" width="150" alt="黄铜罗盘">
+  <img src="https://lightcanvasai.com/assets/gallery/treasure-chest-cut.png" width="150" alt="航海宝箱">
+</a>
+
+一行对应一个素材编号和一条提示词。上面的三件道具由轻画 AI 生成，再用[免费抠图工具](https://lightcanvasai.com/zh-hans/free-background-remover/?utm_source=github_starter#demo-brass-compass)去背景。脚本保存的是原图，需要透明 PNG 时再到网页批量抠图。
+
+```sh
+python batch.py game-items.csv
+python batch.py game-items.csv --run --limit 1
+python batch.py game-items.csv --run
+```
+
+第一条命令离线检查整张表。后两条需要密钥，先生成一张标准图，再跳过已保存的图片完成剩余任务。每个已验证账号每天有 10 张免费标准 API 图，文生图与图生图共用，UTC 零点重置。以上命令在当天额度用完后停止。断点续传、回执和可选的高清额度见[批量生图指南](BATCH.zh-CN.md)。
+
+[在线制作游戏道具、商品背景或系列封面的 CSV](https://lightcanvasai.com/zh-hans/batch-ai-image-generation/?utm_source=github_starter#builder) · [下载三张透明 PNG 样图](https://lightcanvasai.com/assets/lightcanvas-game-icons.zip?v=1)
 
 ## 换成中文提示词
 
@@ -60,7 +80,7 @@ python lightcanvas.py resume JOB_ID --out recovered.png
 
 ## 使用限制和常见问题
 
-- 每个已验证账号每天可免费生成 10 张标准 API 图片，文生图和图生图共用。示例只提交 `standard`，不会购买高清包或扣预充值余额。
+- 每个已验证账号每天可免费生成 10 张标准 API 图片，文生图和图生图共用。本页命令都使用 `standard`。只有在批量脚本中明确指定 `--run` 和 `--hd-pack N` 或 `--hd-wallet N`，才会使用已有高清包或预付余额。两个脚本都不能购买或自动充值。
 - 生成成功后一小时内请下载到本地。其他人仅凭任务编号无法下载。
 - 请求超时时，服务器有可能已经接收任务。先用任务编号查询，未拿到编号时先查额度。脚本不会自动重提生图请求。
 - 如果排队已满，稍后重试。当天用完免费额度后，等到 UTC 零点刷新。网站内容规则同样适用。
@@ -79,4 +99,4 @@ png_file = client.download(job)
 
 已有 OpenAI SDK 的开发者可以看 [Python 和 Node.js 示例](https://lightcanvasai.com/zh-hans/image-generation-api/?utm_source=github_starter#sdk)。请使用 LightCanvas 的密钥和接口地址。兼容接口每次支持一张标准文生图，有参考图时请使用任务接口。
 
-[OpenAPI 规范](https://lightcanvasai.com/assets/lightcanvas-openapi.json?v=2) · [Postman 集合](https://lightcanvasai.com/assets/lightcanvas.postman_collection.json?v=2) · [隐私说明](https://lightcanvasai.com/zh-hans/privacy/) · [使用条款](https://lightcanvasai.com/zh-hans/terms/)
+[OpenAPI 规范](https://lightcanvasai.com/assets/lightcanvas-openapi.json?v=2) · [Postman 集合](https://lightcanvasai.com/assets/lightcanvas.postman_collection.json?v=3) · [隐私说明](https://lightcanvasai.com/zh-hans/privacy/) · [使用条款](https://lightcanvasai.com/zh-hans/terms/)
