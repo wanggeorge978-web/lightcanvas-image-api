@@ -59,6 +59,8 @@ This retrieves only missing cutouts of saved originals. It submits no new image 
 
 [Check the silhouette and padding of game icons at 48 px](https://lightcanvasai.com/en/how-to-make-game-icons/?utm_source=github_starter)
 
+**Why does a 48 px icon look only 16 px wide?** [Measure four PNGs and fix the margins](PNG-BOUNDS.md). Reproduce the effect in your browser or inspect a local batch with an optional Python script. No generation jobs or API key needed.
+
 ## Change the prompt
 
 ```sh

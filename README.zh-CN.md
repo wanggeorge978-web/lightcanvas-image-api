@@ -59,6 +59,8 @@ python batch.py game-items.csv --run --export-only
 
 [在 48 像素下检查游戏图标的轮廓与留白](https://lightcanvasai.com/zh-hans/how-to-make-game-icons/?utm_source=github_starter)
 
+**为什么 48 像素的格子里，螃蟹只有 16 像素宽？** [跟着 4 张样图检查 PNG 的透明边缘](PNG-BOUNDS.zh-CN.md)。用浏览器就能重现实验，也可以用可选的 Python 脚本批量检查本机文件。无需密钥，不占生图额度。
+
 ## 换成中文提示词
 
 ```sh
