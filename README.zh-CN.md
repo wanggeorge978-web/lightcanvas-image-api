@@ -1,12 +1,12 @@
 # 轻画 AI · 免费生图 API 与批量工作流
 
-[English](README.md) · [在线试用](https://lightcanvasai.com/zh-hans/image-generation-api/?preset=tiger&utm_source=github_starter) · [接口说明](https://lightcanvasai.com/zh-hans/image-generation-api/?utm_source=github_starter#usage)
+[English](README.md) · [免登录试画像素温室](https://lightcanvasai.com/zh-hans/free-ai-image-generator/?preset=game&utm_source=github_starter) · [查看同款 API 代码](https://lightcanvasai.com/zh-hans/image-generation-api/?preset=game&utm_source=github_starter) · [接口说明](https://lightcanvasai.com/zh-hans/image-generation-api/?utm_source=github_starter#usage)
 
 支持文生图、图生图、导出透明 PNG、查询额度和恢复下载。用单图客户端，或加上批量脚本按 CSV 清单生成整组图片。两者都只用 Python 标准库。这个项目由 LightCanvas 团队维护。
 
-[![用 LightCanvas 生成的夜景像素温室](https://lightcanvasai.com/assets/gallery/sdk-python.png)](https://lightcanvasai.com/zh-hans/image-generation-api/?utm_source=github_starter#sdk)
+[![用 LightCanvas 生成的夜景像素温室](https://lightcanvasai.com/assets/gallery/sdk-python.png)](https://lightcanvasai.com/zh-hans/free-ai-image-generator/?preset=game&utm_source=github_starter)
 
-上图由我们的标准生图接口生成。下面的命令使用同一句提示词，每次生成的构图会有变化。
+图中是下方 Python 命令生成的示例。点图可打开 16∶9 像素画预设，其中多写了配色和小径的位置。试试把温室换成夜间车站，再对比构图。
 
 ## 从第一张图片开始
 
@@ -56,6 +56,8 @@ python batch.py game-items.csv --run --export-only
 脚本只补取缺少的透明图，全程不提交新生图任务。[透明 PNG 接口](https://lightcanvasai.com/zh-hans/image-generation-api/?utm_source=github_starter#transparent)使用同一账号已完成的任务，去背景不另扣额度或余额。本地照片和已过下载时限的原图可用[网页版抠图](https://lightcanvasai.com/zh-hans/free-background-remover/?utm_source=github_starter)。
 
 [在线制作游戏道具、商品背景或系列封面的 CSV](https://lightcanvasai.com/zh-hans/batch-ai-image-generation/?utm_source=github_starter#builder) · [下载三张透明 PNG 样图](https://lightcanvasai.com/assets/lightcanvas-game-icons.zip?v=1)
+
+[在 48 像素下检查游戏图标的轮廓与留白](https://lightcanvasai.com/zh-hans/how-to-make-game-icons/?utm_source=github_starter)
 
 ## 换成中文提示词
 
