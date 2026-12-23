@@ -1,12 +1,12 @@
 # LightCanvas AI · Free image API and batch generation
 
-[简体中文](README.zh-CN.md) · [Try the prompt](https://lightcanvasai.com/en/image-generation-api/?preset=game&utm_source=github_starter) · [API reference](https://lightcanvasai.com/en/image-generation-api/?utm_source=github_starter#usage)
+[简体中文](README.zh-CN.md) · [Try the greenhouse in your browser, no sign-up](https://lightcanvasai.com/en/free-ai-image-generator/?preset=game&utm_source=github_starter) · [Get the matching API code](https://lightcanvasai.com/en/image-generation-api/?preset=game&utm_source=github_starter) · [API reference](https://lightcanvasai.com/en/image-generation-api/?utm_source=github_starter#usage)
 
 Generate a PNG from text, restyle a reference photo, or export a transparent PNG from either result. Resume interrupted downloads by job ID. Use one Python file for single jobs or add the CSV runner for a series. Both use only the standard library. The examples are maintained by the LightCanvas project.
 
-[![Pixel-art greenhouse with golden windows, generated using LightCanvas](https://lightcanvasai.com/assets/gallery/sdk-python.png)](https://lightcanvasai.com/en/image-generation-api/?utm_source=github_starter#sdk)
+[![Pixel-art greenhouse with golden windows, generated using LightCanvas](https://lightcanvasai.com/assets/gallery/sdk-python.png)](https://lightcanvasai.com/en/free-ai-image-generator/?preset=game&utm_source=github_starter)
 
-_Example from our standard image endpoint. Try the same prompt with the command below. The composition varies between runs._
+_The Python command below produced this example. Click the image to open a 16∶9 pixel-art variation with a palette and a path. Try replacing the greenhouse with a night train station._
 
 ## Try it locally
 
@@ -56,6 +56,8 @@ python batch.py game-items.csv --run --export-only
 This retrieves only missing cutouts of saved originals. It submits no new image jobs. The [transparent PNG endpoint](https://lightcanvasai.com/en/image-generation-api/?utm_source=github_starter#transparent) uses the completed job from the same account. Background removal costs no extra image or balance. For a local file or a result past the download window, use the [web editor](https://lightcanvasai.com/en/free-background-remover/?utm_source=github_starter).
 
 [Build a CSV for game items, product sets or episode covers](https://lightcanvasai.com/en/batch-ai-image-generation/?utm_source=github_starter#builder) · [Download the three transparent PNGs](https://lightcanvasai.com/assets/lightcanvas-game-icons.zip?v=1)
+
+[Check the silhouette and padding of game icons at 48 px](https://lightcanvasai.com/en/how-to-make-game-icons/?utm_source=github_starter)
 
 ## Change the prompt
 
