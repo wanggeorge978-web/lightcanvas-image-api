@@ -2,6 +2,8 @@
 
 [English](README.md)　·　[免费试做机器人](https://lightcanvasai.com/zh-hans/free-ai-image-generator/?preset=robot&utm_source=gh_robot_zh)　·　[九张图的提示词清单](prompts.csv)
 
+[缩到 24、48、96 像素，看看哪台还认得出来](icon-test.md)
+
 在轻画 AI 的一个角色草稿里，我们只想画一台奶白和橘色的陶瓷机器人，模型却给它做了顶橘子帽。为了看清哪些词值得改，我们写了三版英文提示词，各生成三次，下面保留全部九张。
 
 **自己试一次**　打开[机器人示例](https://lightcanvasai.com/zh-hans/free-ai-image-generator/?preset=robot&utm_source=gh_robot_zh)，保留三维渲染风格和方形画幅。中文示例会预填。要复现实验，把输入框换成下面任意一段英文，点免费生成。标准网页文生图免注册。

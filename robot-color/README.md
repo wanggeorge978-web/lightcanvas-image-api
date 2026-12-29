@@ -2,6 +2,8 @@
 
 [简体中文](README.zh-CN.md) · [Try the robot prompt](https://lightcanvasai.com/en/free-ai-image-generator/?preset=robot&utm_source=gh_robot_en) · [Download the nine-row CSV](prompts.csv)
 
+[Compare two robots at 24, 48 and 96 pixels](icon-test.md)
+
 We wanted a cream ceramic robot with a bit of orange. One of our early LightCanvas images put a tangerine on its head. Would the fruit go away if we kept the color word but gave it a specific job? We ran three versions three times each. All nine fresh results are below.
 
 **Try one.** Open the [free image generator with the robot preset](https://lightcanvasai.com/en/free-ai-image-generator/?preset=robot&utm_source=gh_robot_en). Leave 3D render and square selected. Generate the first version or paste any prompt below. Standard text to image works without signing in.
