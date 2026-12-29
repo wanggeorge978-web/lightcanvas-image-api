@@ -63,6 +63,8 @@ This retrieves only missing cutouts of saved originals. It submits no new image 
 
 ## Change the prompt
 
+[Why did our orange robot grow leaves?](robot-color/README.md) Compare nine outputs from three color prompts. [View the same icons at 24, 48 and 96 pixels](robot-color/icon-test.md) before trying a new prompt.
+
 ```sh
 python lightcanvas.py text "A tiny robot in a hillside garden" --style watercolor --aspect 3:4 --out garden.png
 ```
