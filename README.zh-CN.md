@@ -63,6 +63,8 @@ python batch.py game-items.csv --run --export-only
 
 ## 换成中文提示词
 
+[同一只橘色机器人，为什么头顶长出了叶子？](robot-color/README.zh-CN.md) 看三组配色提示词生成的九张原图，再[对照 24、48、96 像素下的图标](robot-color/icon-test.md)，看看缩小后还能认出哪些细节。
+
 ```sh
 python lightcanvas.py text "山坡花园里，一只琥珀色小机器人正给雏菊浇水" --style watercolor --aspect 3:4 --out garden.png
 ```
